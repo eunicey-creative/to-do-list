@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrewBliss Workspace</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ededeb; /* Cream background from your image */
+            color: #1e3bb3; /* Deep Cobalt Blue from your image */
+        }
+        .handwritten {
+            font-family: 'Caveat', cursive;
+        }
+        /* Custom scrollbar matching style */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e3bb3;
+            border-radius: 10px;
+        }
+        .border-cobalt { border-color: #1e3bb3; }
+        .bg-cobalt { background-color: #1e3bb3; }
+        .text-cobalt { color: #1e3bb3; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+
+    <header class="p-6 max-w-4xl w-full mx-auto flex justify-between items-center border-b border-cobalt/20">
+        <div>
+            <h1 class="text-3xl font-bold tracking-tight">Task Oasis</h1>
+            <p class="text-sm opacity-80">Your escape into <span class="handwritten text-xl font-normal tracking-wide">Productive Bliss</span></p>
+        </div>
+        <div class="text-xs border border-cobalt px-3 py-1 rounded-full uppercase tracking-widest font-semibold bg-white/50">
+            Autumn 2026
+        </div>
+    </header>
+
+    <nav class="flex justify-center space-x-2 my-6 px-4 max-w-xl mx-auto w-full">
+        <button onclick="switchTab('tasks')" id="tab-tasks" class="flex-1 py-2 text-sm font-semibold rounded-xl border border-cobalt bg-cobalt text-white transition-all shadow-sm">Tasks</button>
+        <button onclick="switchTab('ideas')" id="tab-ideas" class="flex-1 py-2 text-sm font-semibold rounded-xl border border-cobalt bg-white/50 text-cobalt transition-all">Ideas</button>
+        <button onclick="switchTab('calendar')" id="tab-calendar" class="flex-1 py-2 text-sm font-semibold rounded-xl border border-cobalt bg-white/50 text-cobalt transition-all">Calendar</button>
+        <button onclick="switchTab('mindmap')" id="tab-mindmap" class="flex-1 py-2 text-sm font-semibold rounded-xl border border-cobalt bg-white/50 text-cobalt transition-all">Mind Map</button>
+    </nav>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4">
+        
+        <section id="sec-tasks" class="tab-content block">
+            <div class="bg-white border-2 border-cobalt rounded-[2rem] p-6 shadow-md">
+                <div class="flex gap-2 mb-6">
+                    <input type="text" id="root-task-input" placeholder="What's the big milestone? (e.g., Study in States)" class="flex-1 px-4 py-3 border-2 border-cobalt rounded-2xl bg-[#ededeb]/30 focus:outline-none placeholder-cobalt/50">
+                    <button onclick="addRootTask()" class="bg-cobalt text-white px-6 py-3 rounded-2xl font-semibold hover:opacity-90 active:scale-95 transition-all">Add Main Goal</button>
+                </div>
+                <div id="todo-tree-container" class="space-y-2">
+                    </div>
+            </div>
+        </section>
+
+        <section id="sec-ideas" class="tab-content hidden">
+            <div class="bg-white border-2 border-cobalt rounded-[2rem] p-6 shadow-md">
+                <h2 class="text-xl font-bold mb-4 handwritten text-2xl">Brain Dump & Possibilities</h2>
+                <div class="flex gap-2 mb-6">
+                    <input type="text" id="idea-input" placeholder="A random thought or resource link..." class="flex-1 px-4 py-3 border-2 border-cobalt rounded-2xl bg-[#ededeb]/30 focus:outline-none placeholder-cobalt/50">
+                    <button onclick="addIdea()" class="bg-cobalt text-white px-6 py-3 rounded-2xl font-semibold">Save Idea</button>
+                </div>
+                <div id="idea-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    </div>
+            </div>
+        </section>
+
+        <section id="sec-calendar" class="tab-content hidden">
+            <div class="bg-white border-2 border-cobalt rounded-[2rem] p-6 shadow-md">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 id="calendar-month-year" class="text-xl font-bold uppercase tracking-wide"></h2>
+                    <div class="space-x-2">
+                        <button onclick="changeMonth(-1)" class="border border-cobalt px-3 py-1 rounded-lg font-bold bg-[#ededeb]/50">&lt;</button>
+                        <button onclick="changeMonth(1)" class="border border-cobalt px-3 py-1 rounded-lg font-bold bg-[#ededeb]/50">&gt;</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-7 gap-2 text-center font-semibold text-xs border-b border-cobalt/20 pb-2 mb-2">
+                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                </div>
+                <div id="calendar-grid" class="grid grid-cols-7 gap-2">
+                    </div>
+            </div>
+        </section>
+
+        <section id="sec-mindmap" class="tab-content hidden">
+            <div class="bg-white border-2 border-cobalt rounded-[2rem] p-6 shadow-md flex flex-col items-center">
+                <div class="w-full flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold">Visual Flowchart</h2>
+                    <button onclick="renderMindMap()" class="text-xs bg-cobalt text-white px-4 py-2 rounded-xl font-semibold">Refresh Diagram</button>
+                </div>
+                <div id="mermaid-capture-box" class="w-full bg-[#ededeb]/20 border border-cobalt/20 rounded-2xl p-4 overflow-auto flex justify-center min-h-[350px]">
+                    <div id="mindmap-target" class="mermaid w-full text-center">
+                        </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // System Data Trees initialized from Storage or Defaults
+        let appData = JSON.parse(localStorage.getItem('brewBliss_todos')) || [
+            {
+                id: "1", text: "Going to the States to study", completed: false, deadline: "2026-08-15", expanded: true,
+                children: [
+                    {
+                        id: "1-1", text: "Packing", completed: false, deadline: "", expanded: true,
+                        children: [
+                            { id: "1-1-1", text: "Buying stuff", completed: false, deadline: "", expanded: true, children: [
+                                { id: "1-1-1-1", text: "School stationary items", completed: false, children: [] },
+                                { id: "1-1-1-2", text: "Cosmetics & Skincare", completed: false, children: [] }
+                            ]},
+                            { id: "1-1-2", text: "Brought from home items", completed: false, children: [] }
+                        ]
+                    },
+                    { id: "1-2", text: "Getting student visa finalized", completed: false, deadline: "2026-07-10", children: [] }
+                ]
+            },
+            { id: "2", text: "Learning Korean", completed: false, deadline: "", children: [] }
+        ];
+
+        let ideaData = JSON.parse(localStorage.getItem('brewBliss_ideas')) || [
+            "Look into Korean study apps like Lingodeer",
+            "Check out neighborhood options close to school transit lines"
+        ];
+
+        let currentDate = new Date();
+
+        // Initialize App UI
+        document.addEventListener("DOMContentLoaded", () => {
+            mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose' });
+            renderTodos();
+            renderIdeas();
+            renderCalendar();
+        });
+
+        function saveData() {
+            localStorage.setItem('brewBliss_todos', JSON.stringify(appData));
+            localStorage.setItem('brewBliss_ideas', JSON.stringify(ideaData));
+        }
+
+        // NAVIGATION MODULE
+        function switchTab(targetTab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.replace('block', 'hidden'));
+            document.getElementById(`sec-${targetTab}`).classList.replace('hidden', 'block');
+            
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('bg-cobalt', 'text-white');
+                btn.classList.add('bg-white/50', 'text-cobalt');
+            });
+            const activeBtn = document.getElementById(`tab-${targetTab}`);
+            activeBtn.classList.replace('bg-white/50', 'text-cobalt');
+            activeBtn.classList.add('bg-cobalt', 'text-white');
+
+            if (targetTab === 'mindmap') renderMindMap();
+            if (targetTab === 'calendar') renderCalendar();
+        }
+
+        // INFINITE NESTED TO-DO ALGORITHMS
+        function generateId() { return '_' + Math.random().toString(36).substr(2, 9); }
+
+        function findNode(nodes, id) {
+            for (let node of nodes) {
+                if (node.id === id) return node;
+                if (node.children) {
+                    let result = findNode(node.children, id);
+                    if (result) return result;
+                }
+            }
+            return null;
+        }
+
+        function deleteNode(nodes, id) {
+            for (let i = 0; i < nodes.length; i++) {
+                if (nodes[i].id === id) { nodes.splice(i, 1); return true; }
+                if (nodes[i].children && deleteNode(nodes[i].children, id)) return true;
+            }
+            return false;
+        }
+
+        function addRootTask() {
+            const val = document.getElementById('root-task-input').value.trim();
+            if (!val) return;
+            appData.push({ id: generateId(), text: val, completed: false, deadline: "", expanded: true, children: [] });
+            document.getElementById('root-task-input').value = '';
+            saveData(); renderTodos();
+        }
+
+        function addChildTask(parentId) {
+            const parentNode = findNode(appData, parentId);
+            if (!parentNode) return;
+            const text = prompt("Enter sub-task element name:");
+            if (!text || !text.trim()) return;
+            if (!parentNode.children) parentNode.children = [];
+            parentNode.children.push({ id: generateId(), text: text.trim(), completed: false, deadline: "", expanded: true, children: [] });
+            parentNode.expanded = true;
+            saveData(); renderTodos();
+        }
+
+        function toggleComplete(id) {
+            const node = findNode(appData, id);
+            if (node) { node.completed = !node.completed; saveData(); renderTodos(); }
+        }
+
+        function addDeadline(id) {
+            const node = findNode(appData, id);
+            if (!node) return;
+            const currentDl = node.deadline || "";
+            const newDl = prompt("Set deadline date (YYYY-MM-DD):", currentDl);
+            if (newDl === null) return; 
+            node.deadline = newDl.trim();
+            saveData(); renderTodos();
+        }
+
+        function removeTask(id) {
+            deleteNode(appData, id); saveData(); renderTodos();
+        }
+
+        function toggleExpand(id) {
+            const node = findNode(appData, id);
+            if (node) { node.expanded = !node.expanded; saveData(); renderTodos(); }
+        }
+
+        // DOM RENDERING ENGINE (RECURSIVE COMPONENT)
+        function buildTreeHTML(nodes) {
+            if (!nodes || nodes.length === 0) return '';
+            let html = '<ul class="pl-4 sm:pl-6 border-l-2 border-cobalt/10 mt-2 space-y-2 w-full">';
+            for (let node of nodes) {
+                const hasChildren = node.children && node.children.length > 0;
+                const isExpanded = node.expanded !== false;
+                
+                html += `
+                    <li class="group">
+                        <div class="flex flex-wrap items-center gap-2 bg-[#ededeb]/40 hover:bg-[#ededeb]/80 p-2 rounded-xl transition-all border border-cobalt/5">
+                            <button onclick="toggleExpand('${node.id}')" class="text-xs font-bold w-5 h-5 flex items-center justify-center opacity-60 hover:opacity-100 ${hasChildren ? '' : 'invisible'}">
+                                ${isExpanded ? '▼' : '▶'}
+                            </button>
+
+                            <input type="checkbox" ${node.completed ? 'checked' : ''} onclick="toggleComplete('${node.id}')" class="w-4 h-4 rounded border-cobalt accent-[#1e3bb3]">
+                            
+                            <span class="flex-1 text-sm ${node.completed ? 'line-through opacity-40' : 'font-medium'}">${node.text}</span>
+                            
+                            <div class="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-[11px]">
+                                ${node.deadline ? `<span class="bg-cobalt/10 border border-cobalt/30 text-cobalt px-2 py-0.5 rounded-md font-mono">${node.deadline}</span>` : ''}
+                                <button onclick="addDeadline('${node.id}')" class="px-2 py-1 text-cobalt border border-cobalt/30 rounded-md hover:bg-white bg-white/40">⏱ Date</button>
+                                <button onclick="addChildTask('${node.id}')" class="px-2 py-1 text-white bg-cobalt rounded-md hover:opacity-80">+ Sub</button>
+                                <button onclick="removeTask('${node.id}')" class="px-2 py-1 text-red-600 bg-red-50 hover:bg-red-100 rounded-md">✕</button>
+                            </div>
+                        </div>
+                        ${hasChildren && isExpanded ? buildTreeHTML(node.children) : ''}
+                    </li>
+                `;
+            }
+            html += '</ul>';
+            return html;
+        }
+
+        function renderTodos() {
+            const container = document.getElementById('todo-tree-container');
+            if (appData.length === 0) {
+                container.innerHTML = `<p class="text-center py-8 opacity-50 text-sm">Your slate is totally clear. Add a milestone goal above!</p>`;
+                return;
+            }
+            let html = '<ul class="space-y-3">';
+            for (let node of appData) {
+                const hasChildren = node.children && node.children.length > 0;
+                const isExpanded = node.expanded !== false;
+                html += `
+                    <li class="border border-cobalt/20 p-3 rounded-2xl bg-white shadow-xs">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="toggleExpand('${node.id}')" class="text-sm font-bold w-6 h-6 flex items-center justify-center bg-[#ededeb] rounded-md ${hasChildren ? '' : 'invisible'}">
+                                ${isExpanded ? '▼' : '▶'}
+                            </button>
+                            <input type="checkbox" ${node.completed ? 'checked' : ''} onclick="toggleComplete('${node.id}')" class="w-5 h-5 border-cobalt accent-[#1e3bb3]">
+                            <span class="flex-1 text-base font-bold tracking-tight ${node.completed ? 'line-through opacity-40' : ''}">${node.text}</span>
+                            
+                            <div class="flex items-center gap-1 ml-auto text-xs">
+                                ${node.deadline ? `<span class="bg-cobalt text-white px-2 py-1 rounded-md font-mono text-[11px]">${node.deadline}</span>` : ''}
+                                <button onclick="addDeadline('${node.id}')" class="px-2 py-1 border border-cobalt/40 rounded-lg hover:bg-[#ededeb]">Deadline</button>
+                                <button onclick="addChildTask('${node.id}')" class="px-2 py-1 border border-cobalt bg-white text-cobalt font-semibold rounded-lg hover:bg-cobalt hover:text-white">+ Subtask</button>
+                                <button onclick="removeTask('${node.id}')" class="px-2 py-1 text-red-600 hover:bg-red-50 rounded-lg">Delete</button>
+                            </div>
+                        </div>
+                        ${hasChildren && isExpanded ? buildTreeHTML(node.children) : ''}
+                    </li>
+                `;
+            }
+            html += '</ul>';
+            container.innerHTML = html;
+        }
+
+        // IDEA SCRATCHPAD MODULE
+        function renderIdeas() {
+            const grid = document.getElementById('idea-grid');
+            if (ideaData.length === 0) {
+                grid.innerHTML = `<p class="col-span-full text-center py-6 text-sm opacity-50">Idea library is currently empty.</p>`;
+                return;
+            }
+            grid.innerHTML = ideaData.map((idea, idx) => `
+                <div class="bg-[#ededeb]/30 border border-cobalt/30 rounded-2xl p-4 relative flex flex-col justify-between group">
+                    <p class="text-sm font-medium tracking-tight whitespace-pre-wrap">${idea}</p>
+                    <div class="flex justify-between items-center mt-4 pt-2 border-t border-cobalt/10">
+                        <button onclick="convertIdeaToTask(${idx})" class="text-[11px] font-bold text-cobalt underline uppercase tracking-wider">→ Make Task</button>
+                        <button onclick="deleteIdea(${idx})" class="text-xs text-red-500 opacity-60 group-hover:opacity-100 transition-opacity">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addIdea() {
+            const input = document.getElementById('idea-input');
+            const val = input.value.trim();
+            if (!val) return;
+            ideaData.push(val); input.value = ''; saveData(); renderIdeas();
+        }
+
+        function deleteIdea(idx) {
+            ideaData.splice(idx, 1); saveData(); renderIdeas();
+        }
+
+        function convertIdeaToTask(idx) {
+            appData.push({ id: generateId(), text: ideaData[idx], completed: false, deadline: "", expanded: true, children: [] });
+            ideaData.splice(idx, 1);
+            saveData(); renderTodos(); renderIdeas(); switchTab('tasks');
+        }
+
+        // CALENDAR RENDERING ENGINE
+        function getAllDeadlines(nodes, list = []) {
+            for (let n of nodes) {
+                if (n.deadline) list.push({ date: n.deadline, text: n.text });
+                if (n.children) getAllDeadlines(n.children, list);
+            }
+            return list;
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            document.getElementById('calendar-month-year').innerText = `${monthNames[month]} ${year}`;
+            
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const lastDay = new Date(year, month + 1, 0).getDate();
+            
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+            
+            // Empty padded blocks for previous month overflow
+            for (let i = 0; i < firstDayIndex; i++) {
+                grid.innerHTML += `<div class="p-2 min-h-[60px] sm:min-h-[80px]"></div>`;
+            }
+            
+            const deadlines = getAllDeadlines(appData);
+            
+            for (let day = 1; day <= lastDay; day++) {
+                const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const daysTasks = deadlines.filter(d => d.date === dateString);
+                
+                let dayHtml = `
+                    <div class="border border-cobalt/10 p-1 rounded-xl bg-white flex flex-col justify-between min-h-[60px] sm:min-h-[80px] text-left">
+                        <span class="text-xs font-bold p-1">${day}</span>
+                        <div class="flex flex-col gap-0.5 overflow-hidden">
+                `;
+                
+                daysTasks.forEach(t => {
+                    dayHtml += `<div title="${t.text}" class="text-[9px] bg-cobalt text-white rounded px-1 truncate max-w-full">${t.text}</div>`;
+                });
+                
+                dayHtml += `</div></div>`;
+                grid.innerHTML += dayHtml;
+            }
+        }
+
+        function changeMonth(dir) {
+            currentDate.setMonth(currentDate.getMonth() + dir);
+            renderCalendar();
+        }
+
+        // VISUAL GRAPH / MERMAID MIND MAP ENGINE
+        function cleanMermaidText(txt) {
+            return txt.replace(/[()\[\]{}":;]/g, '').substring(0, 30);
+        }
+
+        function buildMermaidTree(nodes, indent = "  ") {
+            let str = "";
+            for (let node of nodes) {
+                const cleanText = cleanMermaidText(node.text);
+                str += `${indent}${node.id}["${cleanText}"]\n`;
+                if (node.children && node.children.length > 0) {
+                    str += buildMermaidTree(node.children, indent + "  ");
+                    // Establish linkages
+                    for (let child of node.children) {
+                        str += `${indent}${node.id} --> ${child.id}\n`;
+                    }
+                }
+            }
+            return str;
+        }
+
+        function renderMindMap() {
+            const target = document.getElementById('mindmap-target');
+            target.removeAttribute('data-processed');
+            
+            if (appData.length === 0) {
+                target.innerHTML = "Add some tasks in the main workspace to generate a flow tree diagram.";
+                return;
+            }
+
+            // Generating structural flowchart syntax dynamically
+            let syntax = "graph TD\n";
+            // Custom Styling variables matching the design palette injected directly into diagram
+            syntax += "classDef default fill:#fff,stroke:#1e3bb3,stroke-width:2px,color:#1e3bb3,font-weight:bold;\n";
+            syntax += buildMermaidTree(appData, "  ");
+            
+            target.innerHTML = syntax;
+            try {
+                mermaid.parse(syntax);
+                mermaid.init(undefined, target);
+            } catch (err) {
+                target.innerHTML = `<p class="text-xs text-red-500">Auto-render processing. Click 'Refresh Diagram' to redraw layout.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
